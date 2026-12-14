@@ -155,6 +155,13 @@
       "when": 1795300000000,
       "tag": "20261122120000_paid_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795900000000,
+      "tag": "20261201120000_club_organizers",
+      "breakpoints": true
     }
   ]
 }

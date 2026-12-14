@@ -9,7 +9,9 @@ import {
   type SlotDetail,
   type SportType,
   type VibeTag,
+  MAX_SERIES_WEEKS,
 } from '@pacemates/shared'
+import { clubBySlug } from '@pacemates/shared/clubs'
 import clsx from 'clsx'
 import { CalendarX2, Check, House, LocateFixed, MapPin, Minus, Plus, X } from 'lucide-react'
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
@@ -31,6 +33,8 @@ import {
   useSlot,
   useSlots,
   useUpdateSlot,
+  useCreateSeries,
+  useMyOrganizerships,
 } from '../../data/hooks'
 import { track } from '../../lib/analytics'
 import { celebrate } from '../../lib/celebrate'
@@ -245,6 +249,12 @@ export function CreateWorkoutPage() {
   const [params] = useSearchParams()
   const today = todayISO()
   const create = useCreateSlot()
+  const createSeries = useCreateSeries()
+  const organizerships = useMyOrganizerships()
+  const clubSlug = params.get('club')
+  const club = clubSlug ? clubBySlug(clubSlug) : undefined
+  const organizing =
+    club && organizerships.data?.some((o) => o.clubSlug === club.slug && o.status === 'APPROVED')
   const showSlot = useDiscoverStore((s) => s.showSlot)
   const close = useClose('/')
 
@@ -270,18 +280,30 @@ export function CreateWorkoutPage() {
   return (
     <WorkoutWizard
       initial={initial}
-      pending={create.isPending}
+      pending={create.isPending || createSeries.isPending}
       onClose={close}
-      onSubmit={(input) =>
-        create.mutate(input, {
-          onSuccess: (slot) => {
-            track('workout_created', { sport: slot.sportType, vibe: slot.vibeTag })
-            showSlot(slot.id, slot.date)
-            navigate('/', { replace: true })
-            celebrate({ kind: 'posted', slot })
-          },
-          onError: toastError,
-        })
+      series={organizing && club ? { clubName: club.name } : undefined}
+      onSubmit={(input, weeks) =>
+        organizing && club
+          ? createSeries.mutate(
+              { clubSlug: club.slug, weeks, slot: input },
+              {
+                onSuccess: (slots) => {
+                  track('series_created', { weeks: slots.length })
+                  navigate(`/clubs/${club.slug}/organize`, { replace: true })
+                },
+                onError: toastError,
+              },
+            )
+          : create.mutate(input, {
+              onSuccess: (slot) => {
+                track('workout_created', { sport: slot.sportType, vibe: slot.vibeTag })
+                showSlot(slot.id, slot.date)
+                navigate('/', { replace: true })
+                celebrate({ kind: 'posted', slot })
+              },
+              onError: toastError,
+            })
       }
     />
   )
@@ -371,15 +393,18 @@ interface WizardProps {
   editing?: { going: number }
   pending: boolean
   onClose: () => void
-  onSubmit: (input: NewSlotInput) => void
+  onSubmit: (input: NewSlotInput, weeks: number) => void
+  /** Approved club organizers can repeat the session weekly. */
+  series?: { clubName: string }
 }
 
-function WorkoutWizard({ initial, editing, pending, onClose, onSubmit }: WizardProps) {
+function WorkoutWizard({ initial, editing, pending, onClose, onSubmit, series }: WizardProps) {
   const today = todayISO()
   const me = useMe()
   const [step, setStep] = useState(editing ? 1 : 0)
   const [showErrors, setShowErrors] = useState(false)
   const [draft, setDraft] = useState<Draft>(initial)
+  const [weeks, setWeeks] = useState(8)
 
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   const error = stepError(step, draft)
@@ -420,7 +445,7 @@ function WorkoutWizard({ initial, editing, pending, onClose, onSubmit }: WizardP
       setStep(step + 1)
       return
     }
-    onSubmit(toInput(draft))
+    onSubmit(toInput(draft), series ? weeks : 1)
   }
 
   /** Editing: save from any step, after checking all of them. */
@@ -432,7 +457,7 @@ function WorkoutWizard({ initial, editing, pending, onClose, onSubmit }: WizardP
       return
     }
     setShowErrors(false)
-    onSubmit(toInput(draft))
+    onSubmit(toInput(draft), series ? weeks : 1)
   }
 
   const goTo = (target: number) => {
@@ -509,7 +534,13 @@ function WorkoutWizard({ initial, editing, pending, onClose, onSubmit }: WizardP
           {step === 3 && <VibeStep draft={draft} update={update} />}
           {step === 4 && <WhereStep draft={draft} update={update} today={today} />}
           {step === 5 && (
-            <DetailsStep draft={draft} update={update} today={today} going={editing?.going} />
+            <DetailsStep
+              draft={draft}
+              update={update}
+              today={today}
+              going={editing?.going}
+              series={series ? { clubName: series.clubName, weeks, setWeeks } : undefined}
+            />
           )}
         </div>
         {showErrors && error && (
@@ -966,10 +997,13 @@ function DetailsStep({
   update,
   today,
   going,
+  series,
 }: {
   draft: Draft
   update: (p: Partial<Draft>) => void
   today: string
+  /** Organizer mode: the session repeats weekly for this many weeks. */
+  series?: { clubName: string; weeks: number; setWeeks: (weeks: number) => void }
   /** Editing: how many are going already (host included) – the group can't be smaller. */
   going?: number
 }) {
@@ -1037,6 +1071,41 @@ function DetailsStep({
           >
             <Plus className="size-4" aria-hidden />
           </button>
+        </div>
+      )}
+
+      {series && (
+        <div className="mt-6 rounded-[22px] bg-surface p-4" data-testid="series-picker">
+          <p className="text-[15px] font-bold text-white">Kartoti kas savaitę</p>
+          <p className="text-[13px] text-slate-500">
+            {series.clubName}: ta pati treniruotė {series.weeks} savaites iš eilės
+          </p>
+          <div className="mt-3 flex items-center justify-center gap-6">
+            <button
+              type="button"
+              aria-label="Mažiau savaičių"
+              onClick={() => series.setWeeks(Math.max(2, series.weeks - 1))}
+              disabled={series.weeks <= 2}
+              className="grid size-10 place-items-center rounded-full bg-raised text-white disabled:opacity-40"
+            >
+              <Minus className="size-4" aria-hidden />
+            </button>
+            <span
+              className="w-16 text-center font-display text-4xl font-bold tabular"
+              aria-live="polite"
+            >
+              {series.weeks}
+            </span>
+            <button
+              type="button"
+              aria-label="Daugiau savaičių"
+              onClick={() => series.setWeeks(Math.min(MAX_SERIES_WEEKS, series.weeks + 1))}
+              disabled={series.weeks >= MAX_SERIES_WEEKS}
+              className="grid size-10 place-items-center rounded-full bg-raised text-white disabled:opacity-40"
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+          </div>
         </div>
       )}
 

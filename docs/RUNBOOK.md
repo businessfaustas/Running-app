@@ -110,6 +110,33 @@ triggers came back, and PostGIS queries worked; a damaged dump was rejected. It 
 run against your production data, because no backup of it existed yet: the first monthly drill
 (or a manual run) does that.
 
+## Approving club organizers
+
+People ask to organise a club from the club's page ("Prašyti organizatoriaus teisių"). Requests
+land in `public.club_organizers` with `status = 'PENDING'`. Nothing in the app can approve them: you
+do it in the Supabase SQL editor after checking the person really runs the club (email the
+club's published address, or ask them to post on the club's own page).
+
+```sql
+-- who is waiting
+select o.club_slug, o.created_at, o.note, p.name, u.email
+  from public.club_organizers o
+  join public.profiles p on p.id = o.user_id
+  join auth.users u on u.id = o.user_id
+ where o.status = 'PENDING' order by o.created_at;
+
+-- approve one
+update public.club_organizers set status = 'APPROVED'
+ where club_slug = 'klubo-slug' and user_id = '<user id>';
+
+-- take it away again
+delete from public.club_organizers where club_slug = 'klubo-slug' and user_id = '<user id>';
+```
+
+Approved organizers can post a weekly series (2–12 weeks, at most 3 series a day), see the
+people going and download the roster as CSV. Their sessions carry the club's name and show up on
+the club page. Preview mode (no Supabase) approves requests instantly, for demos.
+
 ## Alerts: who hears what
 
 | What goes wrong             | How you hear                                          | Set up                                                                                                                                                              |

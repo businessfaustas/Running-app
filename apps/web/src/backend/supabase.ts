@@ -5,6 +5,7 @@ import {
   type CheckoutRequest,
 } from '@pacemates/shared'
 import type {
+  Organizer,
   ChatMessage,
   ChatThread,
   ClubPhoto,
@@ -188,6 +189,8 @@ const FRIENDLY_ERRORS: [RegExp, string][] = [
   [/fewer places than people going/i, MESSAGES.fewerPlacesThanGoing],
   [/only the host can edit/i, MESSAGES.hostOnlyEdit],
   [/reply must belong|replies can only/i, MESSAGES.notAllowed],
+  [/only approved organizers/i, MESSAGES.notOrganizer],
+  [/series has 2 to 12 weeks/i, MESSAGES.seriesWeeks],
   [/rate limit/i, MESSAGES.rateLimited],
   [/too many requests/i, MESSAGES.rateLimited],
   [/invalid login credentials/i, MESSAGES.wrongCredentials],
@@ -801,6 +804,46 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
         fail(error)
       }
       return data.map(toCommunityClub)
+    },
+
+    async listMyOrganizerships() {
+      const userId = await requireUserId()
+      const { data, error } = await supabase
+        .from('club_organizers')
+        .select('club_slug, status')
+        .eq('user_id', userId)
+      if (error) fail(error)
+      return data.map((r) => ({
+        clubSlug: r.club_slug as string,
+        status: r.status as Organizer['status'],
+      }))
+    },
+
+    async requestOrganizer(clubSlug, note) {
+      const userId = await requireUserId()
+      const { error } = await supabase
+        .from('club_organizers')
+        .insert({ club_slug: clubSlug, user_id: userId, note })
+      if (error && error.code !== '23505') fail(error)
+      return { clubSlug, status: 'PENDING' }
+    },
+
+    async createSeries(input) {
+      await requireUserId()
+      const { data, error } = await supabase.rpc('create_slot_series', {
+        p: input.slot,
+        p_club: input.clubSlug,
+        p_weeks: input.weeks,
+      })
+      if (error) fail(error)
+      return data as SlotSummary[]
+    },
+
+    async cancelSeries(seriesId) {
+      await requireUserId()
+      const { data, error } = await supabase.rpc('cancel_slot_series', { p_series: seriesId })
+      if (error) fail(error)
+      return data as number
     },
 
     async submitClub(input) {

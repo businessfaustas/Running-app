@@ -46,6 +46,9 @@ const EditWorkoutPage = lazy(() =>
 const AddClubPage = lazy(() =>
   import('./features/clubs/AddClubPage').then((m) => ({ default: m.AddClubPage })),
 )
+const OrganizerPage = lazy(() =>
+  import('./features/clubs/OrganizerPage').then((m) => ({ default: m.OrganizerPage })),
+)
 const EditProfilePage = lazy(() =>
   import('./features/profile/EditProfilePage').then((m) => ({ default: m.EditProfilePage })),
 )
@@ -193,6 +196,7 @@ const router = createBrowserRouter([
       { path: 'stats', element: signedIn(<StatsPage />) },
       { path: 'clubs/new', element: signedIn(<AddClubPage />) },
       { path: 'clubs/:slug', element: page(<ClubPage />) },
+      { path: 'clubs/:slug/organize', element: signedIn(<OrganizerPage />) },
       { path: 'profile/edit', element: signedIn(<EditProfilePage />) },
       { path: 'settings', element: signedIn(<SettingsPage />) },
       { path: 'signin', element: <SignInPage /> },

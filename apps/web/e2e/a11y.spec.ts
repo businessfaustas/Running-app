@@ -8,6 +8,7 @@ const PAGES = [
   '/races',
   OPEN_RACE,
   '/clubs',
+  '/clubs/vilniaus-begimo-klubas',
   '/leaderboard',
   '/plus',
   '/signin',

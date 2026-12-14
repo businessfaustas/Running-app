@@ -27,6 +27,9 @@ export type AnalyticsEvent =
   | 'checkout_started'
   | 'plan_viewed'
   | 'calendar_exported'
+  | 'organizer_requested'
+  | 'series_created'
+  | 'roster_exported'
 
 export const analyticsEnabled = import.meta.env.PROD
 

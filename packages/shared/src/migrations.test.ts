@@ -85,4 +85,30 @@ describe('migrations', () => {
       /grant[^;]*\b(insert|update|delete|all)\b[^;]*public\.(subscriptions|race_passes)/i,
     )
   })
+
+  // Club organizers: people may ask (as PENDING) and read their own request; only the operator
+  // approves, so nobody can make themselves an organizer from the browser.
+  it('never lets people approve themselves as club organizers', () => {
+    const grants = [
+      ...sql.matchAll(
+        /grant\s+([a-z, ]+?(?:\([^)]*\))?)\s+on\s+public\.club_organizers\s+to\s+([^;]+);/gi,
+      ),
+    ]
+    expect(grants.length).toBeGreaterThan(0)
+    for (const [, privileges, roles] of grants) {
+      expect(roles).not.toMatch(/\banon\b/i)
+      expect(privileges).not.toMatch(/\b(update|delete|all)\b/i)
+      // Inserts are limited to columns that exclude `status`.
+      if (/insert/i.test(privileges!)) expect(privileges).not.toMatch(/\bstatus\b/i)
+    }
+    expect(sql).toMatch(/with check \([^;]*status = 'PENDING'/i)
+  })
+
+  it('only lets approved organizers post series, and keeps the series function off anon', () => {
+    expect(sql).toMatch(/is_club_organizer\(p_club\)/)
+    expect(sql).toMatch(
+      /revoke all on function public\.create_slot_series\(jsonb, text, integer\) from public/i,
+    )
+    expect(sql).not.toMatch(/grant[^;]*create_slot_series[^;]*\banon\b/i)
+  })
 })

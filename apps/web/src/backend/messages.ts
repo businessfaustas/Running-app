@@ -41,6 +41,8 @@ export const MESSAGES = {
   paymentFailed: 'Nepavyko pradėti mokėjimo. Bandyk dar kartą.',
   cancelSubscriptionFirst:
     'Nepavyko atšaukti prenumeratos, todėl paskyros dar netriname. Bandyk dar kartą arba atšauk ją skiltyje „Prenumerata“.',
+  notOrganizer: 'Serijas gali skelbti tik patvirtinti klubo organizatoriai',
+  seriesWeeks: 'Serija trunka nuo 2 iki 12 savaičių',
   unknown: 'Kažkas nepavyko. Bandyk dar kartą.',
 } as const
 

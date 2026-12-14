@@ -80,6 +80,10 @@ export interface SlotSummary {
   participantCount: number
   /** Up to three accepted participants other than the host, earliest joiners first. */
   participantPreview: UserSummary[]
+  /** The club this session belongs to, when an approved organizer posted it for one. */
+  clubSlug?: string | null
+  /** Shared by the sessions of one weekly series. */
+  seriesId?: string | null
 }
 
 export interface Participant extends UserSummary {
@@ -128,6 +132,24 @@ export interface NewSlotInput {
   description: string | null
   meetingPoint: { name: string; lat: number; lng: number }
   maxParticipants: number | null
+}
+
+/** Most weeks one series may span. */
+export const MAX_SERIES_WEEKS = 12
+
+export type OrganizerStatus = 'PENDING' | 'APPROVED'
+
+/** The signed-in person's request to organise a club's sessions. */
+export interface Organizer {
+  clubSlug: string
+  status: OrganizerStatus
+}
+
+/** The same session every week for `weeks` weeks, starting on `slot.date`. */
+export interface NewSeriesInput {
+  clubSlug: string
+  weeks: number
+  slot: NewSlotInput
 }
 
 export type ProfileUpdate = Partial<

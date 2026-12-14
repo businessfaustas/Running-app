@@ -8,6 +8,8 @@ import type {
   CommunityClub,
   NewClubInput,
   NewReport,
+  NewSeriesInput,
+  Organizer,
   NewRacePost,
   LeaderboardEntry,
   NewSlotInput,
@@ -126,6 +128,15 @@ export interface Backend {
   listCommunityClubs(): Promise<CommunityClub[]>
   /** Adds a club for review, as the signed-in user. */
   submitClub(input: NewClubInput): Promise<CommunityClub>
+
+  /** The clubs the signed-in person asked to organise, with whether they're approved yet. */
+  listMyOrganizerships(): Promise<Organizer[]>
+  /** Asks to organise a club's sessions; the operator approves. */
+  requestOrganizer(clubSlug: string, note: string | null): Promise<Organizer>
+  /** Posts a weekly series for a club (approved organizers only). */
+  createSeries(input: NewSeriesInput): Promise<SlotSummary[]>
+  /** Cancels a series' sessions that haven't happened yet; returns how many. */
+  cancelSeries(seriesId: string): Promise<number>
 
   /** Sends the operator a notice about content; works signed in or not. */
   reportContent(report: NewReport): Promise<void>

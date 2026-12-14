@@ -12,7 +12,9 @@ import { LazyLocationMap } from '../../components/maps/LazyLocationMap'
 import { TopBar } from '../../components/TopBar'
 import { useCommunityClubs } from '../../data/hooks'
 import { ClubBadge, PendingBadge } from './ClubBadge'
+import { ClubOrganizerCard } from './ClubOrganizerCard'
 import { ClubPhotos } from './ClubPhotos'
+import { ClubUpcoming } from './ClubUpcoming'
 import { CLUB_TYPE_META, clubPhoto } from './meta'
 
 export function ClubPage() {
@@ -110,6 +112,8 @@ function ClubView({ club }: { club: Club & { status?: CommunityClub['status'] } 
           </div>
         )}
 
+        <ClubUpcoming clubSlug={club.slug} />
+
         <ClubPhotos club={club} />
 
         {club.schedule.length > 0 && (
@@ -146,6 +150,8 @@ function ClubView({ club }: { club: Club & { status?: CommunityClub['status'] } 
             </a>
           </div>
         </section>
+
+        {club.status !== 'PENDING' && <ClubOrganizerCard clubSlug={club.slug} />}
 
         {links.length > 0 && (
           <section>

@@ -4,6 +4,7 @@ import type {
   NewClubInput,
   NewRacePost,
   NewReport,
+  NewSeriesInput,
   NewSlotInput,
   ProfileUpdate,
 } from '@pacemates/shared'
@@ -31,6 +32,7 @@ export const keys = {
   entitlements: (userId: string) => ['entitlements', userId] as const,
   plusMembers: (ids: string) => ['plusMembers', ids] as const,
   /** Per person: your own clubs waiting for review show up only for you. */
+  organizerships: (userId: string | null) => ['organizerships', userId ?? 'visitor'] as const,
   communityClubs: (userId: string | null) => ['communityClubs', userId ?? 'visitor'] as const,
 }
 
@@ -354,4 +356,39 @@ export function usePlusMembers(userIds: string[]) {
     staleTime: 5 * 60_000,
   })
   return new Set(query.data ?? [])
+}
+
+/** The clubs the signed-in person asked to organise (empty when signed out). */
+export function useMyOrganizerships() {
+  const session = useSession()
+  return useQuery({
+    queryKey: keys.organizerships(session?.userId ?? null),
+    queryFn: backend.listMyOrganizerships,
+    enabled: Boolean(session),
+  })
+}
+
+export function useRequestOrganizer() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ clubSlug, note }: { clubSlug: string; note: string | null }) =>
+      backend.requestOrganizer(clubSlug, note),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['organizerships'] }),
+  })
+}
+
+export function useCreateSeries() {
+  const invalidate = useInvalidateSlots()
+  return useMutation({
+    mutationFn: (input: NewSeriesInput) => backend.createSeries(input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useCancelSeries() {
+  const invalidate = useInvalidateSlots()
+  return useMutation({
+    mutationFn: (seriesId: string) => backend.cancelSeries(seriesId),
+    onSuccess: invalidate,
+  })
 }

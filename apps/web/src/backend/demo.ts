@@ -3,6 +3,7 @@ import {
   distanceKm,
   hasRaceAccess,
   isRunning,
+  MAX_SERIES_WEEKS,
   NO_ENTITLEMENTS,
   TRIAL_DAYS,
   newClubInputSchema,
@@ -19,6 +20,7 @@ import {
   type Entitlements,
   type LeaderboardEntry,
   type NewReport,
+  type Organizer,
   type NewSlotInput,
   type ParticipantStatus,
   type Profile,
@@ -63,6 +65,8 @@ interface StoredSlot extends NewSlotInput {
   id: string
   hostId: string
   status: SlotStatus
+  clubSlug?: string | null
+  seriesId?: string | null
 }
 
 interface StoredParticipant {
@@ -154,6 +158,8 @@ interface DemoState {
   reports: (NewReport & { at: string })[]
   /** Pretend plans and race passes, by user id. */
   plans: Record<string, DemoPlan>
+  /** Clubs people asked to organise, by user id (the preview approves them at once). */
+  organizers: Record<string, Organizer[]>
 }
 
 const emptyState = (): DemoState => ({
@@ -173,6 +179,7 @@ const emptyState = (): DemoState => ({
   communityClubs: [],
   reports: [],
   plans: {},
+  organizers: {},
 })
 
 /** Mirrors the database's limits on how fast one person can write. */
@@ -354,6 +361,8 @@ export function createDemoBackend({
       meetingPoint: slot.meetingPoint,
       maxParticipants: slot.maxParticipants,
       status: statusOf(slot, roster),
+      clubSlug: slot.clubSlug ?? null,
+      seriesId: slot.seriesId ?? null,
       host: summaryOf(slot.hostId),
       participantCount: going.length,
       participantPreview:
@@ -987,6 +996,77 @@ export function createDemoBackend({
       if (!photo || photo.authorId !== userId) throw new BackendError(MESSAGES.notAllowed)
       state.clubPhotos = state.clubPhotos.filter((p) => p.id !== photoId)
       save()
+    },
+
+    async listMyOrganizerships() {
+      await pause()
+      const userId = requireUserId()
+      return state.organizers[userId] ?? []
+    },
+
+    async requestOrganizer(clubSlug) {
+      await pause()
+      const userId = requireUserId()
+      const mine = state.organizers[userId] ?? []
+      const existing = mine.find((o) => o.clubSlug === clubSlug)
+      if (existing) return existing
+      // Nobody reviews requests in preview mode, so it's approved straight away.
+      const organizer: Organizer = { clubSlug, status: 'APPROVED' }
+      state.organizers[userId] = [...mine, organizer]
+      save()
+      return organizer
+    },
+
+    async createSeries(input) {
+      await pause()
+      const userId = requireUserId()
+      const approved = (state.organizers[userId] ?? []).some(
+        (o) => o.clubSlug === input.clubSlug && o.status === 'APPROVED',
+      )
+      if (!approved) throw new BackendError(MESSAGES.notOrganizer)
+      if (!Number.isInteger(input.weeks) || input.weeks < 2 || input.weeks > MAX_SERIES_WEEKS) {
+        throw new BackendError(MESSAGES.seriesWeeks)
+      }
+      const parsed = newSlotInputSchema.safeParse(input.slot)
+      if (!parsed.success) throw new BackendError(parsed.error.issues[0]!.message)
+      if (isPast(parsed.data.date, parsed.data.startTime, null, now())) {
+        throw new BackendError(MESSAGES.startInPast)
+      }
+      hitRateLimit('workout')
+      const seriesId = crypto.randomUUID()
+      const made: SlotSummary[] = []
+      for (let week = 0; week < input.weeks; week++) {
+        const id = crypto.randomUUID()
+        const slot: StoredSlot = {
+          ...parsed.data,
+          date: addDays(parsed.data.date, week * 7),
+          id,
+          hostId: userId,
+          status: 'OPEN',
+          clubSlug: input.clubSlug,
+          seriesId,
+        }
+        state.slots[id] = slot
+        state.rosters[id] = [{ userId, status: 'ACCEPTED', joinedAt: now().toISOString() }]
+        made.push(toSummary(slot))
+      }
+      save()
+      return made
+    },
+
+    async cancelSeries(seriesId) {
+      await pause()
+      const userId = requireUserId()
+      let count = 0
+      for (const slot of Object.values(state.slots)) {
+        if (slot.seriesId !== seriesId || slot.hostId !== userId) continue
+        if (isPast(slot.date, slot.startTime, null, now())) continue
+        if (statusOf(slot, rosterOf(slot)) === 'CANCELLED') continue
+        state.statusOverrides[slot.id] = 'CANCELLED'
+        count++
+      }
+      save()
+      return count
     },
 
     async listCommunityClubs() {

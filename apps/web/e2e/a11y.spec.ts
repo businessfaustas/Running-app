@@ -8,6 +8,7 @@ const PAGES = [
   '/races',
   OPEN_RACE,
   '/clubs',
+  '/hub',
   '/clubs/vilniaus-begimo-klubas',
   '/leaderboard',
   '/plus',
@@ -117,7 +118,7 @@ test.describe('accessibility', () => {
   test('the tab bar labels every icon', async ({ page }) => {
     await page.goto('/races')
     const nav = page.getByRole('navigation', { name: 'Pagrindinis meniu' })
-    for (const name of ['Atrasti', 'Varžybos', 'Klubai', 'Planai', 'Įkvėpimas', 'Profilis']) {
+    for (const name of ['Atrasti', 'Varžybos', 'Klubai', 'Veikla', 'Profilis']) {
       await expect(nav.getByRole('link', { name })).toBeVisible()
     }
   })

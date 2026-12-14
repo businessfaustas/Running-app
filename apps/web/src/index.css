@@ -1,12 +1,14 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/archivo';
+@import '@fontsource/gochi-hand';
 
 @theme {
   --font-sans:
-    'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui,
-    sans-serif;
-  /* Big numbers and headlines: the same face, heavier and tighter. */
-  --font-display: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    'Archivo Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  /* Big numbers and headlines: the same grotesque, heavy and tight. */
+  --font-display: 'Archivo Variable', system-ui, sans-serif;
+  /* Handwritten notes scribbled beside headlines. */
+  --font-hand: 'Gochi Hand', 'Bradley Hand', cursive;
 
   /* Neutral near-black surfaces, so the volt accent and photos carry the colour. */
   --color-ink: #0a0a0b;
@@ -202,8 +204,26 @@
 @utility headline {
   font-family: var(--font-display);
   font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  font-stretch: 100%;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* The big poster headline of a screen: heavier and tighter still. */
+@utility poster {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 104%;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+
+/* A handwritten note, tilted like it was scribbled on the screen. */
+@utility hand {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0;
 }
 
 @utility scrollbar-none {

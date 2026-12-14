@@ -17,7 +17,7 @@ export function PageHeader({ title, eyebrow, actions }: PageHeaderProps) {
             {eyebrow}
           </p>
         )}
-        <h1 className="headline mt-1 text-[44px]">{title}</h1>
+        <h1 className="poster mt-1 text-[48px]">{title}</h1>
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2 pb-1">{actions}</div>}
     </header>

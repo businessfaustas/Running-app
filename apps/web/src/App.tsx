@@ -24,6 +24,7 @@ import { SignInPage } from './features/auth/SignInPage'
 import { DiscoverPage } from './features/discover/DiscoverPage'
 import { NotFoundPage, RouteErrorPage } from './features/errors/ErrorPages'
 import { InboxPage } from './features/inbox/InboxPage'
+import { HubPage } from './features/hub/HubPage'
 import { InspirePage } from './features/inspire/InspirePage'
 import { PlansPage } from './features/plans/PlansPage'
 import { ClubsPage } from './features/clubs/ClubsPage'
@@ -99,7 +100,16 @@ const page = (element: ReactNode) => <Suspense fallback={<FullScreenLoader />}>{
 const signedIn = (element: ReactNode) => page(<RequireAuth>{element}</RequireAuth>)
 
 /** The tab screens; everything else is a page opened on top of them. */
-const TAB_PATHS = new Set(['/', '/races', '/clubs', '/plans', '/inspire', '/inbox', '/profile'])
+const TAB_PATHS = new Set([
+  '/',
+  '/races',
+  '/clubs',
+  '/hub',
+  '/plans',
+  '/inspire',
+  '/inbox',
+  '/profile',
+])
 
 /** Phone-shaped column; on tablets and desktops it floats over a dimmed photo. */
 function Shell() {
@@ -175,6 +185,7 @@ const router = createBrowserRouter([
           { index: true, element: <Home /> },
           { path: 'races', element: <RacesPage /> },
           { path: 'clubs', element: <ClubsPage /> },
+          { path: 'hub', element: <HubPage /> },
           { path: 'plans', element: <PlansPage /> },
           { path: 'inspire', element: <InspirePage /> },
           { path: 'inbox', element: <InboxPage /> },

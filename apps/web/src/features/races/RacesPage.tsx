@@ -309,18 +309,18 @@ function FuelingPromo() {
   return (
     <Link
       to="/fueling"
-      className="mt-3 flex items-center gap-3 rounded-[22px] bg-gradient-to-br from-blue to-blue-deep p-4 shadow-[0_14px_30px_-16px_rgb(46_91_255/0.8)] transition active:scale-[0.99]"
+      className="mt-3 flex items-center gap-3 rounded-[24px] bg-volt p-4 text-black transition active:scale-[0.99]"
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-volt text-black">
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-black text-volt">
         <Zap className="size-5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold text-white">Mitybos skaičiuoklė</span>
-        <span className="block text-[13px] leading-snug text-white/75">
+        <span className="block text-[16px] font-extrabold text-black">Mitybos skaičiuoklė</span>
+        <span className="block text-[13px] leading-snug text-black/75">
           Kiek angliavandenių ir kada valgyti per varžybas
         </span>
       </span>
-      <ChevronRight className="size-5 shrink-0 text-white/70" aria-hidden />
+      <ChevronRight className="size-5 shrink-0 text-black/70" aria-hidden />
     </Link>
   )
 }

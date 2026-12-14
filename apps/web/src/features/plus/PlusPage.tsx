@@ -24,6 +24,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { backend } from '../../backend'
 import { Button, ButtonLink } from '../../components/Button'
+import { Scribble } from '../../components/Scribble'
 import { PlusBadge } from '../../components/PlusBadge'
 import { TopBar } from '../../components/TopBar'
 import { useSession } from '../../data/auth'
@@ -96,15 +97,17 @@ export function PlusPage() {
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto pb-[calc(env(safe-area-inset-bottom)+40px)]">
-        <section className="relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-blue to-blue-deep pb-8">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-20 -right-16 size-72 rounded-full bg-volt/10 blur-3xl"
-          />
+        <section className="relative overflow-hidden rounded-b-[32px] bg-black pb-8">
           <TopBar overlay fallback="/profile" />
           <div className="relative px-5 pt-24">
             <PlusBadge label="PaceMates Plus" className="px-2.5 py-1 text-[12px]" />
-            <h1 className="headline mt-3 text-[40px] text-white">Treniruokis link tikslo</h1>
+            <h1 className="poster mt-3 text-[44px] text-white">
+              Treniruokis link{' '}
+              <span className="relative inline-block text-volt">
+                tikslo
+                <Scribble className="absolute -bottom-3 left-0 h-4 w-full" />
+              </span>
+            </h1>
             <p className="mt-3 text-[16px] leading-relaxed text-white/90">
               PaceMates lieka nemokama. Plus – tiems, kas ruošiasi startui: planas savaitė po
               savaitės, pažangos statistika ir viskas telefono kalendoriuje.

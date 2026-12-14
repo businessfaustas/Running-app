@@ -35,12 +35,19 @@ export function TopBar({
     <header
       className={clsx(
         'z-20 px-3 pt-[env(safe-area-inset-top)]',
-        overlay ? 'absolute inset-x-0 top-0' : 'sticky top-0 border-b border-line bg-ink/90 backdrop-blur-md',
+        overlay
+          ? 'absolute inset-x-0 top-0'
+          : 'sticky top-0 border-b border-line bg-ink/90 backdrop-blur-md',
         className,
       )}
     >
       <div className="flex h-16 w-full items-center gap-2">
-        <button type="button" onClick={goBack} aria-label="Atgal" className={roundButtonClass(overlay)}>
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label="Atgal"
+          className={roundButtonClass(overlay)}
+        >
           <ChevronLeft className="size-6" aria-hidden />
         </button>
         <Title className="min-w-0 flex-1 truncate text-[15px] font-bold">{title}</Title>

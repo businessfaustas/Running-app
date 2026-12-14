@@ -110,7 +110,16 @@ export async function signInAsSample(page: Page) {
   await expect(page).not.toHaveURL(/signin/)
 }
 
-export const TAB_PAGES = ['/', '/races', '/clubs', '/plans', '/inspire', '/inbox', '/profile']
+export const TAB_PAGES = [
+  '/',
+  '/races',
+  '/clubs',
+  '/hub',
+  '/plans',
+  '/inspire',
+  '/inbox',
+  '/profile',
+]
 export const PUBLIC_PAGES = [
   '/',
   '/races',

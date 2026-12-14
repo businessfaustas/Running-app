@@ -13,15 +13,15 @@ const TABS: { to: string; label: string; Icon: LucideIcon; end?: boolean }[] = [
   { to: '/profile', label: 'Profilis', Icon: UserRound },
 ]
 
-/** Solid black bar; every tab keeps its name, and the one you're on turns lime. */
+/** Floating pill; the active tab grows into a volt chip with its name (icon only on narrow phones). */
 export function TabBar() {
   const { pathname } = useLocation()
   return (
     <nav
       aria-label="Pagrindinis meniu"
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+8px)]"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]"
     >
-      <div className="pointer-events-auto mx-auto flex max-w-md items-stretch justify-between rounded-[30px] border border-white/[0.08] bg-black p-1.5 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.9)]">
+      <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-between rounded-full bg-[#141416]/80 p-1.5 shadow-[0_18px_40px_-14px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur-2xl backdrop-saturate-150">
         {TABS.map(({ to, label, Icon, end }) => (
           <NavLink
             key={to}
@@ -31,8 +31,10 @@ export function TabBar() {
             className={({ isActive: linkActive }) => {
               const isActive = to === '/hub' ? HUB_PAGES.includes(pathname) : linkActive
               return clsx(
-                'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[24px] py-2 transition-colors duration-200 active:scale-95',
-                isActive ? 'bg-volt text-black' : 'text-slate-400 hover:text-white',
+                'flex h-12 min-w-11 items-center justify-center rounded-full transition-[background-color,color,padding,transform] duration-300 ease-out active:scale-95',
+                isActive
+                  ? 'bg-volt px-3.5 text-black max-[374px]:px-0'
+                  : 'px-3 text-slate-400 hover:bg-white/5 hover:text-white',
               )
             }}
           >
@@ -40,8 +42,19 @@ export function TabBar() {
               const isActive = to === '/hub' ? HUB_PAGES.includes(pathname) : linkActive
               return (
                 <>
-                  <Icon className="size-[22px]" strokeWidth={isActive ? 2.5 : 2} aria-hidden />
-                  <span aria-hidden className="text-[11px] leading-none font-bold">
+                  <Icon
+                    className="size-5 shrink-0"
+                    strokeWidth={isActive ? 2.4 : 1.9}
+                    aria-hidden
+                  />
+                  {/* Always there, so the chip can grow and shrink smoothly around its name. */}
+                  <span
+                    aria-hidden
+                    className={clsx(
+                      'overflow-hidden text-[13px] font-bold whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-out max-[374px]:hidden',
+                      isActive ? 'ml-1.5 max-w-24 opacity-100' : 'ml-0 max-w-0 opacity-0',
+                    )}
+                  >
                     {label}
                   </span>
                 </>

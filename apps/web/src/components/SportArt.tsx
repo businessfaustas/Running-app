@@ -24,10 +24,7 @@ export function SportArt({
       <img
         src={src}
         alt=""
-        className={clsx(
-          'absolute inset-0 size-full object-cover grayscale contrast-110',
-          className,
-        )}
+        className={clsx('absolute inset-0 size-full object-cover', className)}
         style={position ? { objectPosition: position } : undefined}
       />
     )

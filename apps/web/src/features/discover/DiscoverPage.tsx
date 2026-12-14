@@ -71,6 +71,10 @@ export function DiscoverPage() {
   return (
     <div className="relative flex h-full flex-col">
       <header className="relative z-10 shrink-0 pt-[env(safe-area-inset-top)]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-40 -right-24 size-80 rounded-full bg-blue/25 blur-3xl"
+        />
         <div className="relative flex items-center justify-between gap-3 px-5 pt-4">
           <Greeting />
           <div className="flex items-center gap-2">
@@ -109,7 +113,7 @@ export function DiscoverPage() {
             {dayMonth(selectedDate)}
             {awayFromLithuania() && <span className="text-slate-500">· Lietuvos laiku</span>}
           </div>
-          <h1 className="poster mt-3 text-[40px] [@media(max-height:560px)]:text-[28px]">
+          <h1 className="headline mt-3 text-[34px] [@media(max-height:560px)]:text-[26px]">
             {whenHeadline(selectedDate, today)}
             <span className="block text-volt">
               <CountUp value={visibleSlots.length} duration={500} />{' '}

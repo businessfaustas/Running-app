@@ -2,7 +2,6 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../../components/Button'
-import { Scribble } from '../../components/Scribble'
 import { Logo } from '../../components/Logo'
 import { PHOTOS } from '../../lib/photos'
 import { markWelcomeSeen } from '../../lib/welcome'
@@ -74,12 +73,11 @@ export function WelcomePage() {
             <img
               src={slide.photo}
               alt=""
-              className="absolute inset-0 size-full object-cover grayscale contrast-110 motion-safe:animate-ken"
+              className="absolute inset-0 size-full object-cover motion-safe:animate-ken"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 to-black/90" />
             <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+132px)] px-6">
-              <Scribble variant="swoosh" className="mb-3 w-40 -rotate-3" />
-              <h1 className="poster text-[52px] text-white">
+              <h1 className="headline text-[46px] text-white drop-shadow-lg">
                 {slide.title[0]}
                 <br />
                 <span className={i === 0 ? 'text-volt' : undefined}>{slide.title[1]}</span>
@@ -125,7 +123,7 @@ export function WelcomePage() {
           <Button variant="glass" size="lg" className="flex-1" onClick={() => leave('/signin')}>
             Prisijungti
           </Button>
-          <Button size="lg" className="flex-1" onClick={() => leave('/')}>
+          <Button variant="light" size="lg" className="flex-1" onClick={() => leave('/')}>
             Pradėti
           </Button>
         </div>
